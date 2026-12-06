@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Register | RBAC Blog{% endblock %}
+{% block content %}
+<div class="form-box">
+  <h2 style="margin-bottom:0.35rem;">Create Writer Account</h2>
+  <p style="color:var(--muted);margin-bottom:1.2rem;font-size:0.9rem;">New accounts default to the <strong>Writer</strong> role.</p>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/register">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" name="username" required minlength="3" />
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" required />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" required minlength="6" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;" type="submit">Create Account</button>
+  </form>
+</div>
+{% endblock %}

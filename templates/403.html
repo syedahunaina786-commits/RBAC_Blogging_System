@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden | RBAC Blog{% endblock %}
+{% block content %}
+<div class="form-box" style="text-align:center;">
+  <div class="badge badge-admin" style="margin-bottom:0.75rem;">HTTP 403 &bull; Access Denied</div>
+  <h2>Permission Restricted</h2>
+  <p style="color:var(--muted);margin:0.75rem 0 1.25rem;">{{ detail }}</p>
+  <div class="actions" style="justify-content:center;">
+    <a class="btn btn-primary" href="/dashboard">Return to Dashboard</a>
+    <a class="btn btn-outline" href="/">Public Blog</a>
+  </div>
+</div>
+{% endblock %}

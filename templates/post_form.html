@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit Post{% else %}Create Post{% endif %} | RBAC Blog{% endblock %}
+{% block content %}
+<div class="form-box" style="max-width:720px;">
+  <h2 style="margin-bottom:1rem;">{% if mode == 'edit' %}Edit Blog Post{% else %}Publish New Blog Post{% endif %}</h2>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{% if mode == 'edit' %}/posts/{{ post.id }}/edit{% else %}/posts/new/create{% endif %}">
+    <div class="form-group">
+      <label>Post Title</label>
+      <input type="text" name="title" required value="{{ post.title if post else '' }}" />
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <input type="text" name="category" value="{{ post.category if post else 'Engineering' }}" />
+    </div>
+    <div class="form-group">
+      <label>Short Summary</label>
+      <input type="text" name="summary" value="{{ post.summary if post else '' }}" placeholder="Brief excerpt shown on the blog feed" />
+    </div>
+    <div class="form-group">
+      <label>Content</label>
+      <textarea name="content" rows="9" required>{{ post.content if post else '' }}</textarea>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">{% if mode == 'edit' %}Save Changes{% else %}Publish Post{% endif %}</button>
+      <a class="btn btn-outline" href="/dashboard">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Login | RBAC Blog{% endblock %}
+{% block content %}
+<div class="form-box">
+  <h2 style="margin-bottom:0.35rem;">Welcome Back</h2>
+  <p style="color:var(--muted);margin-bottom:1.2rem;font-size:0.9rem;">Sign in to access your role-based workspace.</p>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/login">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" name="username" required placeholder="e.g. admin" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" required placeholder="Enter password" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;" type="submit">Sign In</button>
+  </form>
+
+  <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.83rem;color:var(--muted);">
+    <strong>Seeded MongoDB Demo Accounts:</strong><br/>
+    Admin: <code>admin</code> / <code>admin123</code><br/>
+    Moderator: <code>moderator</code> / <code>mod123</code><br/>
+    Writer: <code>writer</code> / <code>writer123</code>
+  </div>
+</div>
+{% endblock %}

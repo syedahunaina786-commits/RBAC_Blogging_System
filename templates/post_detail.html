@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} | RBAC Blog{% endblock %}
+{% block content %}
+<article class="card" style="max-width:820px;margin:0 auto;">
+  <div class="meta">
+    <span class="badge badge-perm">{{ post.category }}</span>
+    <span>Author: <strong>{{ post.author_username }}</strong> <span class="badge badge-{{ post.author_role }}">{{ post.author_role }}</span></span>
+  </div>
+  <h1 style="font-size:1.85rem;margin-bottom:0.75rem;">{{ post.title }}</h1>
+  <p style="color:var(--muted);margin-bottom:1.25rem;font-style:italic;">{{ post.summary }}</p>
+  <div style="white-space:pre-line;color:var(--text);line-height:1.8;border-top:1px solid var(--border);padding-top:1.25rem;">{{ post.content }}</div>
+  <div class="actions">
+    <a class="btn btn-outline" href="/">&larr; Back to Feed</a>
+    {% if has_permission(user, 'update_post') %}
+      <a class="btn btn-primary" href="/posts/{{ post.id }}/edit">Edit Post</a>
+    {% endif %}
+    {% if has_permission(user, 'delete_post') %}
+      <form method="post" action="/posts/{{ post.id }}/delete" onsubmit="return confirm('Delete this post?');">
+        <button class="btn btn-danger" type="submit">Delete Post</button>
+      </form>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

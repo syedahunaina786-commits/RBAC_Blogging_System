@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}User Management (Admin) | RBAC Blog{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:0.35rem;">Admin User & Role Management</h1>
+<p style="color:var(--muted);margin-bottom:1.25rem;">Create accounts, assign RBAC roles, or remove users stored in MongoDB.</p>
+
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+<div class="card" style="margin-bottom:1.75rem;">
+  <h3 style="margin-bottom:0.85rem;">Create New User</h3>
+  <form method="post" action="/admin/users/create" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;align-items:end;">
+    <div>
+      <label style="font-size:0.82rem;color:var(--muted);">Username</label>
+      <input type="text" name="username" required />
+    </div>
+    <div>
+      <label style="font-size:0.82rem;color:var(--muted);">Email</label>
+      <input type="email" name="email" required />
+    </div>
+    <div>
+      <label style="font-size:0.82rem;color:var(--muted);">Password</label>
+      <input type="password" name="password" required minlength="6" />
+    </div>
+    <div>
+      <label style="font-size:0.82rem;color:var(--muted);">Role</label>
+      <select name="role">
+        {% for r in roles %}
+          <option value="{{ r }}">{{ r|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Add User</button>
+  </form>
+</div>
+
+<div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Current Role</th>
+        <th>Change Role</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td><strong>{{ u.username }}</strong> {% if u.id == user.id %}<small style="color:var(--muted);">(You)</small>{% endif %}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="badge badge-{{ u.role }}">{{ u.role }}</span></td>
+        <td>
+          {% if u.id != user.id %}
+            <form method="post" action="/admin/users/{{ u.id }}/role" style="display:flex;gap:0.4rem;">
+              <select name="role" style="width:auto;padding:0.35rem 0.6rem;">
+                {% for r in roles %}
+                  <option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r|capitalize }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-outline btn-sm" type="submit">Update</button>
+            </form>
+          {% else %}
+            <span style="color:var(--muted);font-size:0.85rem;">Protected</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if u.id != user.id %}
+            <form method="post" action="/admin/users/{{ u.id }}/delete" onsubmit="return confirm('Delete user {{ u.username }}?');">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+          {% else %}
+            <span style="color:var(--muted);font-size:0.85rem;">Protected</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

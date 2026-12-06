@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Public Blog Feed | RBAC Blog{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Engineering & Editorial Insights</h1>
+  <p>Publicly readable articles powered by FastAPI, Jinja2, and MongoDB with server-side Role-Based Access Control.</p>
+</section>
+
+<form class="search-bar" method="get" action="/">
+  <input type="text" name="q" placeholder="Search articles by title or keyword..." value="{{ q }}" />
+  <select name="category">
+    <option value="">All Categories</option>
+    {% for cat in categories %}
+      <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary" type="submit">Filter</button>
+  {% if q or selected_category %}
+    <a class="btn btn-outline" href="/">Reset</a>
+  {% endif %}
+</form>
+
+{% if posts %}
+  <div class="grid">
+    {% for post in posts %}
+      <article class="card">
+        <div>
+          <div class="meta">
+            <span class="badge badge-perm">{{ post.category }}</span>
+            <span>By <strong>{{ post.author_username }}</strong> ({{ post.author_role }})</span>
+          </div>
+          <h3><a href="/posts/{{ post.id }}" style="color:var(--text);text-decoration:none;">{{ post.title }}</a></h3>
+          <p>{{ post.summary }}</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-outline btn-sm" href="/posts/{{ post.id }}">Read Article</a>
+          {% if has_permission(user, 'update_post') %}
+            <a class="btn btn-outline btn-sm" href="/posts/{{ post.id }}/edit">Edit</a>
+          {% endif %}
+          {% if has_permission(user, 'delete_post') %}
+            <form method="post" action="/posts/{{ post.id }}/delete" onsubmit="return confirm('Delete this post?');">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card"><p>No posts matched your filter criteria.</p></div>
+{% endif %}
+{% endblock %}

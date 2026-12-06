@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}RBAC Blog Platform{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="/"><span>&#9670;</span> RBAC Blog <small style="color:var(--muted);font-weight:400;">MongoDB</small></a>
+      <div class="nav-links">
+        <a href="/">Public Blog</a>
+        {% if user %}
+          <a href="/dashboard">Dashboard</a>
+          {% if has_permission(user, 'create_post') %}
+            <a href="/posts/new/create">+ New Post</a>
+          {% endif %}
+          {% if has_permission(user, 'manage_users') %}
+            <a href="/admin/users">Manage Users</a>
+          {% endif %}
+          <span class="badge badge-{{ user.role }}">{{ user.username }} ({{ user.role }})</span>
+          <a class="btn btn-outline btn-sm" href="/logout">Logout</a>
+        {% else %}
+          <a class="btn btn-outline btn-sm" href="/login">Login</a>
+          <a class="btn btn-primary btn-sm" href="/register">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    FastAPI + Jinja2 + MongoDB RBAC Blog Platform &bull; Role-Restricted Publishing System
+  </footer>
+</body>
+</html>

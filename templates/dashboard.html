@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | RBAC Blog{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+  <div>
+    <h1>Role-Based Dashboard</h1>
+    <p style="color:var(--muted);">Logged in as <strong>{{ user.username }}</strong> &mdash; <span class="badge badge-{{ user.role }}">{{ user.role }}</span></p>
+  </div>
+  <div style="display:flex;gap:0.6rem;">
+    {% if has_permission(user, 'create_post') %}
+      <a class="btn btn-primary" href="/posts/new/create">+ Create New Post</a>
+    {% endif %}
+    {% if has_permission(user, 'manage_users') %}
+      <a class="btn btn-outline" href="/admin/users">Manage Users</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div style="color:var(--muted);font-size:0.85rem;">Total Published Posts</div>
+    <div class="num">{{ total_posts }}</div>
+  </div>
+  <div class="stat-card">
+    <div style="color:var(--muted);font-size:0.85rem;">Your Authored Posts</div>
+    <div class="num">{{ my_posts_count }}</div>
+  </div>
+  {% if total_users is not none %}
+  <div class="stat-card">
+    <div style="color:var(--muted);font-size:0.85rem;">Registered Users (MongoDB)</div>
+    <div class="num">{{ total_users }}</div>
+  </div>
+  {% endif %}
+  <div class="stat-card">
+    <div style="color:var(--muted);font-size:0.85rem;margin-bottom:0.4rem;">Active Role Permissions</div>
+    <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+      {% for perm in permissions %}
+        <span class="badge badge-perm">{{ perm }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<h2 style="margin-bottom:0.85rem;">Posts Overview</h2>
+<div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Author</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for post in posts %}
+      <tr>
+        <td><a href="/posts/{{ post.id }}" style="color:var(--text);font-weight:600;">{{ post.title }}</a></td>
+        <td>{{ post.category }}</td>
+        <td>{{ post.author_username }} ({{ post.author_role }})</td>
+        <td style="display:flex;gap:0.4rem;">
+          <a class="btn btn-outline btn-sm" href="/posts/{{ post.id }}">View</a>
+          {% if has_permission(user, 'update_post') %}
+            <a class="btn btn-outline btn-sm" href="/posts/{{ post.id }}/edit">Edit</a>
+          {% endif %}
+          {% if has_permission(user, 'delete_post') %}
+            <form method="post" action="/posts/{{ post.id }}/delete" onsubmit="return confirm('Delete this post?');">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if recent_logs %}
+<h2 style="margin:1.75rem 0 0.85rem;">Recent MongoDB RBAC Audit Logs (Admin View)</h2>
+<div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th>Actor</th>
+        <th>Action</th>
+        <th>Target</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in recent_logs %}
+      <tr>
+        <td>{{ log.actor }}</td>
+        <td><span class="badge badge-perm">{{ log.action }}</span></td>
+        <td>{{ log.target }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
